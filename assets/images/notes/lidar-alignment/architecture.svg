@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="760" viewBox="0 0 980 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#888"/>
+    </marker>
+    <style>
+      .box{fill:#ffffff;stroke:#c8c8c8;stroke-width:1.2}
+      .boxA{fill:#eef5fd;stroke:#257de0;stroke-width:1.2}
+      .boxB{fill:#f4f4f4;stroke:#9a9a9a;stroke-width:1.2}
+      .key{fill:#257de0;stroke:none}
+      .t{font-size:15px;fill:#191919;font-weight:600}
+      .s{font-size:12.5px;fill:#555}
+      .tag{font-size:11.5px;fill:#257de0;font-weight:600}
+      .tagg{font-size:11.5px;fill:#777;font-weight:600}
+      .ln{stroke:#888;stroke-width:1.5;fill:none}
+      .shape{font-size:11.5px;fill:#888}
+    </style>
+  </defs>
+  <rect width="980" height="760" fill="#ffffff"/>
+  <text x="30" y="34" font-size="20" fill="#191919">The warp network</text>
+  <text x="30" y="56" class="s">One pass shown. Small model 119k parameters, large 465k. Shapes are for a 256 px training crop.</text>
+
+  <!-- inputs -->
+  <rect x="30" y="80" width="420" height="62" rx="6" class="boxA"/>
+  <text x="46" y="105" class="t">Photo branch (6 channels)</text>
+  <text x="46" y="126" class="s">RGB · tree-detection heatmap · predicted CHM · valid mask</text>
+  <rect x="530" y="80" width="420" height="62" rx="6" class="boxB"/>
+  <text x="546" y="105" class="t">Lidar branch (1 channel)</text>
+  <text x="546" y="126" class="s">lidar canopy height model, per-tile p98 normalised</text>
+
+  <!-- encoders -->
+  <rect x="30" y="170" width="420" height="62" rx="6" class="box"/>
+  <text x="46" y="195" class="t">Dilated conv encoder</text>
+  <text x="46" y="216" class="s">5 × 3×3 conv, dilation 1-2-4-8-1, receptive field 33 px</text>
+  <rect x="530" y="170" width="420" height="62" rx="6" class="box"/>
+  <text x="546" y="195" class="t">Dilated conv encoder (own weights)</text>
+  <text x="546" y="216" class="s">same design · both pretrained on thousands of unlabelled tiles</text>
+  <path class="ln" d="M240,142 V168" marker-end="url(#ah)"/>
+  <path class="ln" d="M740,142 V168" marker-end="url(#ah)"/>
+
+  <!-- pooling -->
+  <path class="ln" d="M240,232 V262" marker-end="url(#ah)"/>
+  <path class="ln" d="M740,232 V262" marker-end="url(#ah)"/>
+  <text x="250" y="252" class="shape">avg-pool to 1/8 (32×32) and 1/4 (64×64)</text>
+  <text x="750" y="252" class="shape">avg-pool to 1/8 and 1/4</text>
+
+  <!-- transformer -->
+  <rect x="30" y="264" width="920" height="62" rx="6" class="box"/>
+  <text x="46" y="289" class="t">Transformer, 2 blocks: self-attention, then cross-attention between branches</text>
+  <text x="46" y="310" class="s">one set of weights for both branches · 2-D sine positional encoding · full attention over 1,024 tokens</text>
+  <text x="935" y="289" class="tagg" text-anchor="end">GMFlow</text>
+
+  <!-- global match -->
+  <path class="ln" d="M490,326 V352" marker-end="url(#ah)"/>
+  <rect x="30" y="354" width="920" height="62" rx="6" class="box"/>
+  <text x="46" y="379" class="t">Global softmax matching at 1/8</text>
+  <text x="46" y="400" class="s">correlation × learned temperature → softmax over every lidar cell → flow = expected position − own position</text>
+  <text x="935" y="379" class="tagg" text-anchor="end">GMFlow</text>
+
+  <!-- propagation -->
+  <path class="ln" d="M490,416 V442" marker-end="url(#ah)"/>
+  <rect x="30" y="444" width="920" height="62" rx="6" class="boxA"/>
+  <text x="46" y="469" class="t">Confidence-weighted 9×9 propagation</text>
+  <text x="46" y="490" class="s">a small head scores each cell's match; each cell takes a softmax-weighted average of its neighbours' flows</text>
+  <text x="935" y="469" class="tag" text-anchor="end">CRFT flow attention, modified</text>
+
+  <!-- refinement -->
+  <path class="ln" d="M490,506 V532" marker-end="url(#ah)"/>
+  <rect x="30" y="534" width="920" height="62" rx="6" class="boxA"/>
+  <text x="46" y="559" class="t">Warp-and-compare refinement at 1/4, one update</text>
+  <text x="46" y="580" class="s">warp lidar features by the flow · CNN on [photo features, warped lidar features, cosine agreement, flow] → Δflow</text>
+  <text x="935" y="559" class="tag" text-anchor="end">CRFT refinement, gate removed</text>
+
+  <!-- upsample -->
+  <path class="ln" d="M490,596 V622" marker-end="url(#ah)"/>
+  <rect x="30" y="624" width="920" height="62" rx="6" class="box"/>
+  <text x="46" y="649" class="t">Flow lives on a 32×32 grid, bicubic-upsampled to full resolution</text>
+  <text x="46" y="670" class="s">a hard low-frequency prior: the network cannot produce crown-scale ripples</text>
+
+  <text x="30" y="718" class="s"><tspan class="tag">Blue</tspan> = changed from the papers it borrows from. Whole network is run on the image and its mirror and averaged (left–right equivariance).</text>
+  <text x="30" y="740" class="s">At deployment it runs twice: pass 1, then a separately trained refiner at 2× scale on the lidar pre-warped by a smoothed pass-1 flow.</text>
+</svg>

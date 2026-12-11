@@ -19,8 +19,10 @@ gallery:
   - url: /assets/images/unsplash-gallery-image-3.jpg
     image_path: assets/images/unsplash-gallery-image-3-th.jpg
     alt: "placeholder image 3"
+date: 2018-11-01
 ---
 
+{% include archive-notice.html %}
 
 Introduction
 -------------
