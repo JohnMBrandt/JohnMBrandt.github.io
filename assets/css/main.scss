@@ -46,3 +46,16 @@ $doc-font-size-x-large: 20px;
 
 /* Only h1-h3 are bold (kept from the 2018 customisation) */
 h4, h5, h6 { font-weight: normal; }
+
+/* Notes */
+.note-subtitle { font-size: $type-size-4; line-height: 1.4; color: $muted-text-color; margin-top: 0; }
+.notes-intro { color: $muted-text-color; }
+/* GIFs at their natural size, centred, rather than stretched to the column width */
+.page__content figure img[src$=".gif"] { width: auto; max-width: 100%; margin-left: auto; margin-right: auto; }
+.page__content figure:has(img[src$=".gif"]) { justify-content: center; }
+/* wide display equations scroll within themselves instead of widening the page on phones */
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.2em 0; }
+/* Older posts set fixed figure widths inline (e.g. style="width: 700px"); never let them exceed the column */
+.page__content figure[style*="width"] { max-width: 100%; }
+/* Embedded apps in older posts use fixed pixel widths (1200-1250 px); keep them within the column */
+.page__content iframe { max-width: 100%; }

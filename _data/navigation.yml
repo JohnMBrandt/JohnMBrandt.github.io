@@ -6,6 +6,8 @@ main:
     url: /publications/
   - title: "Projects"
     url: /portfolio/
+  - title: "Notes"
+    url: /notes/
   - title: "Blog"
     url: /blog/
   - title: "Search"

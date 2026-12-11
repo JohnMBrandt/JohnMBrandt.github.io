@@ -17,6 +17,9 @@ gallery:
   - url: /assets/images/unsplash-gallery-image-3.jpg
     image_path: assets/images/unsplash-gallery-image-3-th.jpg
     alt: "placeholder image 3"
+date: 2018-11-02
 ---
+
+{% include archive-notice.html %}
 
 <iframe src="https://johnmbrandt.shinyapps.io/rshiny-demo/" width="1200" height = "850" frameBorder="0"></iframe>

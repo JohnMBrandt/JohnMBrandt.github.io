@@ -1,0 +1,14 @@
+---
+layout: archive
+title: "Notes"
+permalink: /notes/
+author_profile: true
+excerpt: "Technical notes on training and evaluating vision models for mapping forests."
+---
+
+<p class="notes-intro">Technical notes on training and evaluating vision models for mapping forests: what worked, what didn't, and the measurements behind each choice.</p>
+
+{% assign notes = site.notes | sort: "date" | reverse %}
+{% for post in notes %}
+  {% include archive-single.html type="list" %}
+{% endfor %}
